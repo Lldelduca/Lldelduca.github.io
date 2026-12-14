@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -184,7 +184,7 @@ button { font: inherit; color: inherit; }
 .lives .desc { grid-column: 1 / -1; font-size: 14.5px; line-height: 20px; color: var(--faint); margin: -3px 0 8px; }
 .lives li:last-child .desc { margin-bottom: 0; }
 
-.sec { padding-top: 40px; scroll-margin-top: 16px; }
+.sec { padding-top: 40px; }
 
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 28px; }
 .grid-note { grid-column: 1 / -1; margin: 22px 0 -14px; font-size: 14.5px; color: var(--faint); }
@@ -373,7 +373,7 @@ html.pv-lock { overflow: hidden; }
     </section>
   </div>
 
-  <section class="sec wrap" id="projects" aria-label="Projects">
+  <section class="sec wrap" aria-label="Projects">
     <div class="grid" id="grid"></div>
   </section>
   <footer class="site-foot wrap"></footer>
@@ -899,24 +899,6 @@ const DIAGRAMS = {"bsc": "<svg font-family=\"Figtree, Helvetica Neue, Arial, san
     sig.style.setProperty("--y", `${(name.offsetHeight * 0.62).toFixed(0)}px`);
   }
 
-  // ── Scrolling and links ──
-  const secTop = () => $("#projects").getBoundingClientRect().top + scrollY - 16;
-  let glideId = 0;
-  function glide(to) {
-    if (reduced) { scrollTo({ top: to, behavior: "instant" }); return; }
-    const from = scrollY, d = to - from, id = ++glideId, t0 = performance.now();
-    const dur = Math.min(1500, Math.max(900, Math.abs(d) * 1.6));
-    const stop = () => { glideId++; };
-    addEventListener("wheel", stop, { once: true, passive: true });
-    addEventListener("touchstart", stop, { once: true, passive: true });
-    const step = now => {
-      if (id !== glideId) return;
-      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      scrollTo({ top: from + d * e, behavior: "instant" });
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
   // ── Project viewer ──
   const pv = $("#pv"), scrim = $("#pv-scrim"), page = $("#pv-page"), more = $("#pv-more");
   let open = null, returnFocus = null;
@@ -1007,47 +989,46 @@ const DIAGRAMS = {"bsc": "<svg font-family=\"Figtree, Helvetica Neue, Arial, san
     if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
   }
 
-  // ── Links: #projects and #project-… ──
+  // ── Links: #project-… ──
   function parse(hash) {
     let h = "";
     try { h = decodeURIComponent((hash || "").replace(/^#/, "")); } catch (_) { h = ""; }
     const m = h.match(/^project-(.+)$/);
     if (m) {
       const i = SITE.projects.findIndex(x => x.slug === m[1]);
-      if (i >= 0) return { i, canon: "#project-" + m[1] };
+      if (i >= 0) return { i };
     }
-    return { canon: "#projects" };
+    return {};
   }
-  function apply(st, how) {
-    if (st.i !== undefined) { openItem(st.i); return; }
-    closeItem();
-    if (how === "jump") glide(secTop());
+  function apply(st) {
+    if (st.i !== undefined) openItem(st.i); else closeItem();
   }
   let skipNext = false;
-  function go(hash, how) {
-    apply(parse(hash), how);
-    if (location.hash !== hash) { skipNext = true; location.hash = hash.slice(1); }
+  function go(hash) {
+    apply(parse(hash));
+    if (!hash) { if (location.hash) history.pushState(null, "", location.pathname + location.search); }
+    else if (location.hash !== hash) { skipNext = true; location.hash = hash.slice(1); }
   }
   addEventListener("hashchange", () => {
     if (skipNext) { skipNext = false; return; }
-    apply(parse(location.hash), "nav");
+    apply(parse(location.hash));
   });
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const hash = a.getAttribute("href");
-    if (hash !== parse(hash).canon) return;
+    if (parse(hash).i === undefined) return;
     e.preventDefault();
-    go(hash, "jump");
+    go(hash);
   });
   const turn = d => {
     if (!open) return;
     const list = SITE.projects, i = (open.i + d + list.length) % list.length;
-    go(`#project-${list[i].slug}`, null);
+    go(`#project-${list[i].slug}`);
   };
   $("#pv-prev").addEventListener("click", () => turn(-1));
   $("#pv-next").addEventListener("click", () => turn(1));
-  const close = () => { if (open) go("#projects", null); };
+  const close = () => { if (open) go(""); };
   $("#pv-x").addEventListener("click", close);
   scrim.addEventListener("click", close);
   addEventListener("keydown", e => {
@@ -1063,7 +1044,7 @@ const DIAGRAMS = {"bsc": "<svg font-family=\"Figtree, Helvetica Neue, Arial, san
   initClock();
   initMode();
   initBanner();
-  apply(parse(location.hash), "init");
+  apply(parse(location.hash));
   const STAGES = [["is-open", 0], ["is-ready", 200], ["is-body", 1100], ["is-list", 1300]];
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))]).then(() => {
     fitName();
