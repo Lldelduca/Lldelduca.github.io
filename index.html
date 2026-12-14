@@ -184,13 +184,10 @@ button { font: inherit; color: inherit; }
 .lives .desc { grid-column: 1 / -1; font-size: 14.5px; line-height: 20px; color: var(--faint); margin: -3px 0 8px; }
 .lives li:last-child .desc { margin-bottom: 0; }
 
-/* projects section */
-.sec-h { display: flex; gap: 8px; align-items: center; margin: 0 0 22px; font: 500 14.5px/1 "Figtree", sans-serif; color: var(--ink); opacity: 0; transition: opacity 1s; }
-.sec-h::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5f9c9c; }
-.is-list .sec-h { opacity: 1; }
-.sec { padding-top: 34px; scroll-margin-top: 16px; }
+.sec { padding-top: 40px; scroll-margin-top: 16px; }
 
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 36px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 28px; }
+.grid-note { grid-column: 1 / -1; margin: 22px 0 -14px; font-size: 14.5px; color: var(--faint); }
 .pj { display: block; min-width: 0; color: inherit; text-decoration: none; }
 .pj:focus-visible { outline: none; }
 .pj .th { position: relative; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #f7f7fa; transition: transform .35s var(--ease), box-shadow .35s; }
@@ -330,7 +327,7 @@ html.pv-lock { overflow: hidden; }
   .painting, .mist, .stars circle { animation: none !important; }
 }
 </style>
-<noscript><style>.body, .sec-h, .corner { opacity: 1 !important; transform: none !important; } .name { clip-path: none !important; }</style></noscript>
+<noscript><style>.body, .corner { opacity: 1 !important; transform: none !important; } .name { clip-path: none !important; }</style></noscript>
 </head>
 <body>
 <header class="banner" id="banner">
@@ -376,8 +373,7 @@ html.pv-lock { overflow: hidden; }
     </section>
   </div>
 
-  <section class="sec wrap" id="projects" aria-labelledby="projects-title">
-    <h2 class="sec-h" id="projects-title">Projects</h2>
+  <section class="sec wrap" id="projects" aria-label="Projects">
     <div class="grid" id="grid"></div>
   </section>
   <footer class="site-foot wrap"></footer>
@@ -522,7 +518,7 @@ const SITE = {
           card: "The other fix did not work. Trading only low-cost stocks **raised turnover** for most combinations and dropped stocks where the premium lives, so no strategy beat the risk-free rate." }
       ] },
 
-    { slug: "denoising-autoencoders", title: "Enhancing Bitcoin Price Predictions", sub: "Denoising autoencoders against noise", year: "2024", thumb: "cover_bsc",
+    { slug: "denoising-autoencoders", earlier: true, title: "Enhancing Bitcoin Price Predictions", sub: "Denoising autoencoders against noise", year: "2024", thumb: "cover_bsc",
       intro: [
         "Bitcoin’s price reacts to many things at once: on-chain activity, mining economics, macro markets, public attention and its own momentum. Each signal is noisy, and feeding all of them into a model tends to make forecasts worse, not better.",
         "Most papers pick a handful of features by hand. A [denoising autoencoder](https://en.wikipedia.org/wiki/Autoencoder#Denoising_autoencoder_%28DAE%29) offers another route: corrupt the inputs on purpose, train a network to recover them, and keep the compressed code it learns, which holds the signal and drops the noise."
@@ -605,7 +601,7 @@ const DIAGRAMS = {"bsc": "<svg font-family=\"Figtree, Helvetica Neue, Arial, san
     }).join("");
     $("#intro").innerHTML = SITE.intro.map(p => `<p class="intro">${rich(p)}</p>`).join("") + `<p class="social">${social}</p>`;
     $("#lives").innerHTML = SITE.recent.map(r => `<li>${r.href ? `<a class="co" ${attrs(r.href)}>${esc(r.co)}</a>` : `<span class="co">${esc(r.co)}</span>`}<span class="ro">${esc(r.ro)}</span><span class="yr">${esc(r.yr)}</span><span class="desc">${rich(r.desc)}</span></li>`).join("");
-    $("#grid").innerHTML = SITE.projects.map(p => `
+    $("#grid").innerHTML = SITE.projects.map((p, i) => (p.earlier && !(SITE.projects[i - 1] || {}).earlier ? `<p class="grid-note">Earlier work</p>` : "") + `
       <a class="pj" href="#project-${esc(p.slug)}">
         <div class="th">${picture(p.thumb ? FIGS[p.thumb] : "", "")}</div>
         <b>${esc(p.title)}${p.year ? ` <span class="yr">| ${esc(p.year)}</span>` : ""}</b>
